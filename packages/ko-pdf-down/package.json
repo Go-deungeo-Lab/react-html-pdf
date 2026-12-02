@@ -1,0 +1,53 @@
+{
+  "name": "ko-pdf-down",
+  "version": "2.0.0",
+  "description": "한국어 기본값으로 HTML을 여러 페이지 PDF로 내려받는 React 버튼 / 함수. react-html-pdf의 한국어판",
+  "main": "./index.cjs",
+  "module": "./index.mjs",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.mjs",
+      "require": "./index.cjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "sideEffects": false,
+  "files": [
+    "index.mjs",
+    "index.cjs",
+    "index.d.ts"
+  ],
+  "keywords": [
+    "react",
+    "pdf",
+    "korean",
+    "korean-pdf",
+    "hangul",
+    "한글",
+    "한국어",
+    "pdf-download",
+    "html-to-pdf",
+    "jspdf",
+    "html2canvas"
+  ],
+  "author": "9bfish8",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Go-deungeo-Lab/react-html-pdf.git",
+    "directory": "packages/ko-pdf-down"
+  },
+  "homepage": "https://go-deungeo-lab.github.io/react-html-pdf/iframe.html?id=playground-pdf-test--playground-ko&viewMode=story",
+  "bugs": {
+    "url": "https://github.com/Go-deungeo-Lab/react-html-pdf/issues"
+  },
+  "peerDependencies": {
+    "react": "^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0",
+    "react-dom": "^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0"
+  },
+  "dependencies": {
+    "react-html-pdf": "^1.0.2"
+  }
+}

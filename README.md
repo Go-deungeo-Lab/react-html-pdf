@@ -152,9 +152,12 @@ const fonts: PdfFont[] = [
 - Pages are images, so text in the PDF can't be selected or searched.
 - Browser only. In SSR frameworks it only runs when the button is clicked.
 
-## Migrating from `ko-pdf-down`
+## `ko-pdf-down` (Korean edition)
 
-This package was previously published as [`ko-pdf-down`](https://www.npmjs.com/package/ko-pdf-down). The API is the same; change the package name in your imports. The only behavior change is that the button's default label is now `'Download PDF'` (set `text` to keep a Korean label).
+This package was previously published as [`ko-pdf-down`](https://www.npmjs.com/package/ko-pdf-down), which now continues as its Korean edition. Since 2.0.0 it uses react-html-pdf internally, so features, API and updates are the same; only the button's default label is Korean (`'PDF 다운로드'`).
+
+- **On ko-pdf-down 1.x:** run `npm install ko-pdf-down@latest`; your imports keep working.
+- **Switching to react-html-pdf:** change the package name in your imports. The button's default label becomes `'Download PDF'` (set `text` to keep a Korean label).
 
 ```diff
 - import { PdfDownloadButton } from 'ko-pdf-down';
@@ -171,7 +174,7 @@ npm run storybook    # component playground
 
 In Storybook's **Playground › PDF Test** ([live demo](https://go-deungeo-lab.github.io/react-html-pdf/iframe.html?id=playground-pdf-test--playground&viewMode=story)) you can pick presets (rich text, long document, ~50-page document, table, two columns, landscape A3, special characters, modern CSS, multiple fonts, Korean / CJK, XSS), upload your own font file, tweak options, and preview the resulting PDF.
 
-Pushing to `main` builds the package and publishes it to npm only when the `package.json` version isn't on npm yet.
+Pushing to `main` builds the package and publishes `react-html-pdf` (root) and `ko-pdf-down` (`packages/ko-pdf-down`) to npm, each only when its `package.json` version isn't on npm yet.
 
 ## License
 

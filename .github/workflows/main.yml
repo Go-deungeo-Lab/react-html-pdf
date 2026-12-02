@@ -37,19 +37,21 @@ jobs:
       - name: Run Storybook build
         run: npm run build-storybook
 
-      - name: Check if version is already published
-        id: version
+      - name: Check ko-pdf-down package contents
+        working-directory: packages/ko-pdf-down
+        run: npm pack --dry-run
+
+      # react-html-pdf 먼저, 그다음 이를 의존하는 ko-pdf-down. 각각 npm에 없는 버전일 때만 배포
+      - name: Publish new versions to npm
         if: github.ref == 'refs/heads/main' && github.event_name == 'push'
         run: |
-          NAME=$(node -p "require('./package.json').name")
-          VERSION=$(node -p "require('./package.json').version")
-          if npm view "$NAME@$VERSION" version >/dev/null 2>&1; then
-            echo "$NAME@$VERSION is already published, skipping."
-            echo "publish=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "publish=true" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Publish to NPM
-        if: steps.version.outputs.publish == 'true'
-        run: npm publish
+          for dir in . packages/ko-pdf-down; do
+            NAME=$(node -p "require('./$dir/package.json').name")
+            VERSION=$(node -p "require('./$dir/package.json').version")
+            if npm view "$NAME@$VERSION" version >/dev/null 2>&1; then
+              echo "$NAME@$VERSION is already published, skipping."
+            else
+              echo "Publishing $NAME@$VERSION"
+              (cd "$dir" && npm publish)
+            fi
+          done

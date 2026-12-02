@@ -45,6 +45,8 @@ html2pdf.js, react-to-pdf 같은 HTML → PDF 라이브러리도 한글은 잘 �
 npm install react-html-pdf
 ```
 
+> 버튼 기본 문구까지 한국어로 쓰고 싶다면 한국어판 [`ko-pdf-down`](https://www.npmjs.com/package/ko-pdf-down)을 설치해도 됩니다. 기능과 API는 같고, 버튼 기본 문구만 `'PDF 다운로드'`입니다. 아래 예시의 `'react-html-pdf'`를 `'ko-pdf-down'`으로 바꿔 쓰면 됩니다.
+
 ## 사용법
 
 ### 버튼 컴포넌트
@@ -160,9 +162,12 @@ const fonts: PdfFont[] = [
 - PDF는 이미지 기반이므로 PDF 안의 텍스트는 선택/검색되지 않습니다.
 - 브라우저 전용입니다 (SSR 환경에서는 클릭 시점에만 실행됩니다).
 
-## `ko-pdf-down`에서 옮겨 오기
+## `ko-pdf-down`과의 관계
 
-이 패키지는 예전에 [`ko-pdf-down`](https://www.npmjs.com/package/ko-pdf-down)이라는 이름으로 배포됐습니다. API는 같으니 import하는 패키지 이름만 바꾸면 됩니다. 달라진 점은 버튼 기본 문구가 `'Download PDF'`로 바뀐 것뿐입니다 (한국어 문구는 `text`로 지정).
+[`ko-pdf-down`](https://www.npmjs.com/package/ko-pdf-down)은 이 라이브러리의 예전 이름이자, 지금은 한국어판입니다. 2.0.0부터 내부적으로 react-html-pdf를 그대로 사용하므로 기능 · API · 업데이트가 같고, 버튼 기본 문구만 `'PDF 다운로드'`입니다.
+
+- **ko-pdf-down 1.x 사용자:** `npm install ko-pdf-down@latest`로 올리면 import 코드는 그대로 쓸 수 있습니다.
+- **react-html-pdf로 옮기려면:** import하는 패키지 이름만 바꾸면 됩니다. 버튼 기본 문구가 `'Download PDF'`가 되니 한국어 문구가 필요하면 `text`를 지정하세요.
 
 ```diff
 - import { PdfDownloadButton } from 'ko-pdf-down';
@@ -179,7 +184,7 @@ npm run storybook    # 컴포넌트 미리보기
 
 Storybook의 **Playground › PDF Test** ([라이브 데모](https://go-deungeo-lab.github.io/react-html-pdf/iframe.html?id=playground-pdf-test--playground-ko&viewMode=story))에서 프리셋(서식 있는 문서, 긴 문서, 약 50쪽 문서, 표, 2단, 가로 A3, 특수문자, 최신 CSS, 여러 폰트, XSS)을 고르거나 내 폰트 파일을 올리고, 옵션을 바꿔 가며 결과 PDF를 바로 확인할 수 있습니다.
 
-`main` 브랜치에 push하면 CI가 빌드 후, `package.json`의 버전이 npm에 아직 없을 때만 자동 배포합니다.
+`main` 브랜치에 push하면 CI가 빌드한 뒤 `react-html-pdf`(루트)와 `ko-pdf-down`(`packages/ko-pdf-down`)을 각각 `package.json`의 버전이 npm에 아직 없을 때만 자동 배포합니다.
 
 ## License
 
