@@ -1,7 +1,7 @@
 {
   "name": "ko-pdf-down",
-  "version": "1.0.4",
-  "description": "PDF download library with Korean language support",
+  "version": "1.0.5",
+  "description": "설정 없이 깔끔한 한국어 PDF - React PDF 다운로드 버튼 (단어 단위 줄바꿈, 페이지 분할, 여러 폰트)",
   "main": "dist/index.cjs",
   "module": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -30,7 +30,13 @@
     "download",
     "korean",
     "hangul",
-    "react"
+    "react",
+    "html2pdf",
+    "html-to-pdf",
+    "jspdf",
+    "korean-pdf",
+    "한글",
+    "pdf-download"
   ],
   "author": "9bfish8",
   "license": "MIT",
