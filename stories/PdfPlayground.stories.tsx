@@ -105,6 +105,11 @@ const TEXT = {
         downloadStart: (v: string) => `[${v}] download started`,
         downloadDone: (v: string, ms: number) => `[${v}] download complete (${ms}ms)`,
         downloadError: (v: string, msg: string) => `[${v}] error: ${msg}`,
+        defaultStyles: 'defaultStyles (document styles)',
+        on: 'on (default)',
+        off: 'off',
+        lineBreaks: 'lineBreaks (\\n handling)',
+        lineBreaksAuto: 'auto (default)',
         latinSuffix: ' (Latin)',
         koreanSuffix: ' (Korean)'
     },
@@ -143,6 +148,11 @@ const TEXT = {
         downloadStart: (v: string) => `[${v}] 다운로드 시작`,
         downloadDone: (v: string, ms: number) => `[${v}] 다운로드 완료 (${ms}ms)`,
         downloadError: (v: string, msg: string) => `[${v}] 에러: ${msg}`,
+        defaultStyles: 'defaultStyles (문서 기본 스타일)',
+        on: '켜기 (기본)',
+        off: '끄기',
+        lineBreaks: 'lineBreaks (줄바꿈 처리)',
+        lineBreaksAuto: 'auto (기본)',
         latinSuffix: ' (영문)',
         koreanSuffix: ' (한글)'
     }
@@ -172,6 +182,29 @@ const PRESETS: Record<Lang, Record<string, Preset>> = {
             description: 'The simplest document',
             content: '<h1>Hello!</h1>\n<p>This is a <b>react-html-pdf</b> test document.</p>\n<p>The quick brown fox jumps over the lazy dog.</p>',
             style: {}
+        },
+        richText: {
+            label: 'Rich text',
+            description: 'Headings, lists, quote, code, link and a bordered table keep their document look, even on pages with Tailwind preflight (defaultStyles)',
+            content: `<h1>Project proposal</h1>
+<p>This document shows the <b>default document styles</b>: headings, paragraphs, <a href="https://example.com">links</a>, <em>emphasis</em> and <code>inline code</code>.</p>
+<h2>Goals</h2>
+<ul>
+  <li>Generate clean PDFs from HTML</li>
+  <li>Keep headings and lists readable
+    <ul><li>Nested bullet</li></ul>
+  </li>
+</ul>
+<h2>Timeline</h2>
+<ol><li>Design</li><li>Build</li><li>Ship</li></ol>
+<blockquote>“Simplicity is prerequisite for reliability.”</blockquote>
+<pre>npm install react-html-pdf</pre>
+<hr>
+<table border="1" cellpadding="6">
+  <thead><tr><th>Phase</th><th>Owner</th><th>Status</th></tr></thead>
+  <tbody><tr><td>Design</td><td>Alex</td><td>Done</td></tr><tr><td>Build</td><td>Sam</td><td>In progress</td></tr></tbody>
+</table>`,
+            style: { headerText: 'Rich text test' }
         },
         long: {
             label: 'Long document (multi-page)',
@@ -263,6 +296,29 @@ ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 
             description: '가장 단순한 한글 문서',
             content: '<h1>안녕하세요!</h1>\n<p>이것은 <b>react-html-pdf</b> 한글 PDF 테스트입니다.</p>\n<p>가나다라마바사 아자차카타파하</p>',
             style: {}
+        },
+        richText: {
+            label: '서식 있는 문서',
+            description: '제목, 목록, 인용, 코드, 링크, 테두리 있는 표가 문서 모양 그대로 나오는지 확인 (Tailwind 같은 리셋 CSS가 있는 페이지에서도, defaultStyles)',
+            content: `<h1>프로젝트 제안서</h1>
+<p>이 문서는 <b>기본 문서 스타일</b>을 보여 줍니다: 제목, 문단, <a href="https://example.com">링크</a>, <em>강조</em>, <code>인라인 코드</code>.</p>
+<h2>목표</h2>
+<ul>
+  <li>HTML로 깔끔한 PDF 만들기</li>
+  <li>제목과 목록을 읽기 쉽게 유지
+    <ul><li>하위 항목</li></ul>
+  </li>
+</ul>
+<h2>일정</h2>
+<ol><li>설계</li><li>개발</li><li>출시</li></ol>
+<blockquote>“단순함은 신뢰성의 전제 조건이다.”</blockquote>
+<pre>npm install react-html-pdf</pre>
+<hr>
+<table border="1" cellpadding="6">
+  <thead><tr><th>단계</th><th>담당</th><th>상태</th></tr></thead>
+  <tbody><tr><td>설계</td><td>민지</td><td>완료</td></tr><tr><td>개발</td><td>서준</td><td>진행 중</td></tr></tbody>
+</table>`,
+            style: { headerText: '서식 있는 문서 테스트' }
         },
         long: {
             label: '긴 문서 (여러 페이지)',
@@ -571,6 +627,19 @@ const Playground: React.FC<PlaygroundProps> = ({ initialLang = 'en' }) => {
                             </Field>
                             <Field label="watermark">
                                 <input className={inputClass} value={style.watermark ?? ''} onChange={(e) => setOpt('watermark', e.target.value)} />
+                            </Field>
+                            <Field label={t.defaultStyles}>
+                                <select data-testid="default-styles" className={inputClass} value={style.defaultStyles === false ? 'off' : 'on'} onChange={(e) => setOpt('defaultStyles', e.target.value === 'off' ? false : undefined)}>
+                                    <option value="on">{t.on}</option>
+                                    <option value="off">{t.off}</option>
+                                </select>
+                            </Field>
+                            <Field label={t.lineBreaks}>
+                                <select className={inputClass} value={style.lineBreaks ?? 'auto'} onChange={(e) => setOpt('lineBreaks', e.target.value === 'auto' ? undefined : (e.target.value as 'preserve' | 'html'))}>
+                                    <option value="auto">{t.lineBreaksAuto}</option>
+                                    <option value="preserve">preserve</option>
+                                    <option value="html">html</option>
+                                </select>
                             </Field>
                         </div>
 

@@ -28,6 +28,7 @@ html2pdf.js and react-to-pdf take the same basic approach: render the HTML to a 
 - **Multiple web fonts**: register several fonts and pick them per element; capture waits until they're loaded
 - **Ready-to-use button**: loading state, start / complete / error callbacks, 4 variants × 3 sizes, no CSS framework required
 - **Modern CSS**: `oklch()` and `color-mix()` (used by Tailwind v4) render correctly
+- **Looks like a document on any page**: headings, lists, tables and links keep their default look even when your app uses a CSS reset like Tailwind's preflight (your own classes and inline styles still win)
 - **Returns a Blob**: preview or upload the PDF instead of downloading it
 - **Korean / CJK friendly**: word-level line breaking and a Korean-first font stack by default
 - TypeScript types included, ESM and CommonJS, React 16.8 – 19
@@ -112,7 +113,7 @@ const fonts: PdfFont[] = [
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `content` | `string` | (required) | PDF body as an HTML string (`\n` becomes a line break) |
+| `content` | `string` | (required) | PDF body as an HTML string. Newlines in plain text become line breaks (see `lineBreaks`) |
 | `fileName` | `string` | `'document.pdf'` | Name of the downloaded file |
 | `text` | `string` | `'Download PDF'` | Button label |
 | `style` | `PdfGeneratorOptions['style']` | `{}` | PDF options (see below) |
@@ -142,6 +143,8 @@ const fonts: PdfFont[] = [
 | `imageFormat` | `'png'` | Page image format. `png` (compressed) is sharp for text; `jpeg` is smaller for photo-heavy pages |
 | `imageQuality` | `0.92` | `jpeg` quality (0–1) |
 | `fonts` | | Web fonts to load first: `PdfFont[]` (`family`, `src`, `weight?`, `style?`, `unicodeRange?`) |
+| `defaultStyles` | `true` | Apply default document styles (headings, paragraphs, lists, tables, quotes, code, links) inside the PDF. They have the lowest priority, so inline styles and your classes override them. Set `false` to use only your page's CSS |
+| `lineBreaks` | `'auto'` | How `\n` in `content` is handled. `'auto'`: converted to `<br>` only when there are no HTML block tags; `'preserve'`: always converted; `'html'`: never converted |
 
 ## Notes
 
@@ -166,7 +169,7 @@ npm run build        # build dist/
 npm run storybook    # component playground
 ```
 
-In Storybook's **Playground › PDF Test** ([live demo](https://go-deungeo-lab.github.io/react-html-pdf/iframe.html?id=playground-pdf-test--playground&viewMode=story)) you can pick presets (long document, ~50-page document, table, two columns, landscape A3, special characters, modern CSS, multiple fonts, XSS), upload your own font file, tweak options, and preview the resulting PDF.
+In Storybook's **Playground › PDF Test** ([live demo](https://go-deungeo-lab.github.io/react-html-pdf/iframe.html?id=playground-pdf-test--playground&viewMode=story)) you can pick presets (rich text, long document, ~50-page document, table, two columns, landscape A3, special characters, modern CSS, multiple fonts, Korean / CJK, XSS), upload your own font file, tweak options, and preview the resulting PDF.
 
 Pushing to `main` builds the package and publishes it to npm only when the `package.json` version isn't on npm yet.
 

@@ -35,6 +35,7 @@ html2pdf.js, react-to-pdf 같은 HTML → PDF 라이브러리도 한글은 잘 �
 - **여러 폰트**: 웹폰트를 여러 개 등록하고 요소마다 골라 쓸 수 있습니다 (로딩 완료 후 캡처)
 - **바로 쓰는 버튼**: 로딩 상태, 시작/완료/에러 콜백, 4가지 variant · 3가지 size. 별도 CSS 없이 동작합니다
 - **최신 CSS 지원**: `oklch()`, `color-mix()` 등 Tailwind v4가 쓰는 색상 문법도 렌더링됩니다
+- **어느 페이지에서나 문서 모양 유지**: Tailwind preflight 같은 리셋 CSS를 쓰는 앱에서도 제목·목록·표·링크가 기본 문서 모양으로 나옵니다 (직접 지정한 클래스와 인라인 스타일이 우선)
 - **Blob 반환**: 다운로드 없이 미리보기 · 서버 업로드에 사용할 수 있습니다
 - **TypeScript 타입 포함**, ESM / CommonJS 모두 지원, React 16.8 ~ 19
 
@@ -120,7 +121,7 @@ const fonts: PdfFont[] = [
 
 | Prop | Type | Default | 설명 |
 |---|---|---|---|
-| `content` | `string` | (필수) | PDF 본문 (HTML 문자열, `\n`은 줄바꿈으로 변환) |
+| `content` | `string` | (필수) | PDF 본문 (HTML 문자열). 일반 텍스트의 줄바꿈은 그대로 유지 (`lineBreaks` 참고) |
 | `fileName` | `string` | `'document.pdf'` | 저장될 파일명 |
 | `text` | `string` | `'Download PDF'` | 버튼 텍스트 |
 | `style` | `PdfGeneratorOptions['style']` | `{}` | PDF 스타일 (아래 표 참고) |
@@ -150,6 +151,8 @@ const fonts: PdfFont[] = [
 | `imageFormat` | `'png'` | 페이지 이미지 형식. 텍스트 문서는 `png`(압축, 선명), 사진이 많으면 `jpeg`가 작음 |
 | `imageQuality` | `0.92` | `jpeg` 품질 (0~1) |
 | `fonts` | | 미리 불러올 웹폰트 목록 `PdfFont[]` (`family`, `src`, `weight?`, `style?`, `unicodeRange?`) |
+| `defaultStyles` | `true` | PDF 안의 제목·문단·목록·표·인용·코드·링크에 기본 문서 스타일 적용. 우선순위가 가장 낮아 인라인 스타일과 직접 지정한 클래스가 우선합니다. `false`면 페이지 CSS만 사용 |
+| `lineBreaks` | `'auto'` | `content`의 `\n` 처리. `'auto'`: HTML 블록 태그가 없을 때만 `<br>`로 변환, `'preserve'`: 항상 변환, `'html'`: 변환 안 함 |
 
 ## 주의사항
 
@@ -174,7 +177,7 @@ npm run build        # dist/ 빌드
 npm run storybook    # 컴포넌트 미리보기
 ```
 
-Storybook의 **Playground › PDF Test** ([라이브 데모](https://go-deungeo-lab.github.io/react-html-pdf/iframe.html?id=playground-pdf-test--playground-ko&viewMode=story))에서 프리셋(긴 문서, 약 50쪽 문서, 표, 2단, 가로 A3, 특수문자, 최신 CSS, 여러 폰트, XSS)을 고르거나 내 폰트 파일을 올리고, 옵션을 바꿔 가며 결과 PDF를 바로 확인할 수 있습니다.
+Storybook의 **Playground › PDF Test** ([라이브 데모](https://go-deungeo-lab.github.io/react-html-pdf/iframe.html?id=playground-pdf-test--playground-ko&viewMode=story))에서 프리셋(서식 있는 문서, 긴 문서, 약 50쪽 문서, 표, 2단, 가로 A3, 특수문자, 최신 CSS, 여러 폰트, XSS)을 고르거나 내 폰트 파일을 올리고, 옵션을 바꿔 가며 결과 PDF를 바로 확인할 수 있습니다.
 
 `main` 브랜치에 push하면 CI가 빌드 후, `package.json`의 버전이 npm에 아직 없을 때만 자동 배포합니다.
 

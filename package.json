@@ -1,6 +1,6 @@
 {
   "name": "react-html-pdf",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Clean multi-page PDFs from HTML in React: line-aware page breaks, no blank pages on long documents, multiple web fonts, Tailwind v4 colors, Korean/CJK friendly.",
   "main": "dist/index.cjs",
   "module": "dist/index.js",

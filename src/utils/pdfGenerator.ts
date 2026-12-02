@@ -45,6 +45,19 @@ export interface PdfGeneratorOptions {
         /** jpeg 품질 (0~1). 기본값 0.92 */
         imageQuality?: number;
         /**
+         * 제목(h1~h6), 문단, 목록, 표, 인용, 코드 등에 기본 문서 스타일을 적용합니다. 기본값 true.
+         * Tailwind preflight 같은 페이지 CSS가 제목 크기·목록 기호·표 테두리를 지워도 PDF는 문서처럼 보이게 합니다.
+         * 우선순위가 가장 낮아서 인라인 스타일이나 직접 지정한 클래스가 항상 우선합니다.
+         */
+        defaultStyles?: boolean;
+        /**
+         * content의 줄바꿈(\n) 처리 방식. 기본값 'auto'.
+         * - 'auto': HTML 블록 태그(p, div, h1, ul, table, br 등)가 없으면 줄바꿈을 <br>로 바꾸고, 있으면 HTML 그대로 사용
+         * - 'preserve': 항상 줄바꿈을 <br>로 바꿈
+         * - 'html': 줄바꿈을 바꾸지 않음 (HTML 레이아웃만 사용)
+         */
+        lineBreaks?: 'auto' | 'preserve' | 'html';
+        /**
          * PDF 생성 전에 불러올 웹폰트 목록. 여러 개를 등록해 두고
          * fontFamily(기본 글꼴)나 content의 `style="font-family: ..."`로 골라 쓸 수 있습니다.
          */
@@ -119,6 +132,50 @@ const escapeHtml = (text: string): string =>
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
 
+/** HTML 블록 태그가 있는지 (있으면 content를 HTML 문서로 보고 줄바꿈을 <br>로 바꾸지 않음) */
+const BLOCK_TAG = /<(p|div|h[1-6]|ul|ol|li|dl|dt|dd|table|thead|tbody|tfoot|tr|td|th|blockquote|pre|hr|br|section|article|header|footer|main|nav|aside|figure|figcaption)\b/i;
+
+/**
+ * PDF 렌더링 영역에만 적용되는 기본 문서 스타일.
+ * :where()로 감싸서 우선순위를 최소로 낮추고(인라인 스타일·사용자 클래스가 이김),
+ * 문서 끝에 추가되므로 Tailwind preflight처럼 같은 우선순위의 리셋 CSS보다는 우선합니다.
+ */
+const documentCss = (scope: string): string => {
+    // 범위(.scope)는 :where()로 감싸 우선순위에서 빼고, 태그 선택자만 남겨 우선순위를 (0,0,1)로 맞춥니다.
+    // → Tailwind preflight의 `h1 { font-size: inherit }` 같은 리셋과 같은 우선순위이고, 이 스타일이 나중에 오므로 이깁니다.
+    // → 사용자 클래스(0,1,0)나 인라인 스타일은 항상 이 기본값보다 우선합니다.
+    const w = `:where(.${scope})`;
+    return [
+        `${w} h1{font-size:2em;font-weight:700;margin:.67em 0}`,
+        `${w} h2{font-size:1.5em;font-weight:700;margin:.83em 0}`,
+        `${w} h3{font-size:1.17em;font-weight:700;margin:1em 0}`,
+        `${w} h4{font-size:1em;font-weight:700;margin:1.33em 0}`,
+        `${w} h5{font-size:.83em;font-weight:700;margin:1.67em 0}`,
+        `${w} h6{font-size:.67em;font-weight:700;margin:2.33em 0}`,
+        `${w} p{margin:1em 0}`,
+        `${w} :is(ul,ol){margin:1em 0;padding-left:2em}`,
+        `${w} ul{list-style:disc outside}`,
+        `${w} ol{list-style:decimal outside}`,
+        `${w} :where(ul,ol) :is(ul,ol){margin:0}`,
+        `${w} :where(ul) ul{list-style-type:circle}`,
+        `${w} li{display:list-item}`,
+        `${w} blockquote{margin:1em 2em}`,
+        `${w} hr{border:0;border-top:1px solid #d1d5db;height:0;margin:1em 0}`,
+        `${w} a{color:#2563eb;text-decoration:underline}`,
+        `${w} :is(b,strong){font-weight:700}`,
+        `${w} :is(i,em){font-style:italic}`,
+        `${w} :is(code,kbd,samp,pre){font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}`,
+        `${w} pre{margin:1em 0;white-space:pre-wrap;overflow-wrap:anywhere}`,
+        `${w} table{border-collapse:collapse;margin:1em 0}`,
+        `${w} th{font-weight:700}`,
+        `${w} :where(table[border]:not([border="0"])) :is(th,td){border:1px solid #9ca3af}`,
+        `${w} img{max-width:100%;height:auto}`,
+        `${w} :is(h1,h2,h3,h4,h5,h6,p,ul,ol,blockquote,pre,table,hr):where(:first-child){margin-top:0}`
+    ].join('\n');
+};
+
+let scopeCounter = 0;
+
 /** 렌더링 배율 (선명도) */
 const RENDER_SCALE = 2;
 
@@ -190,7 +247,9 @@ export const generatePdf = async ({
         watermark,
         imageFormat = 'png',
         imageQuality = 0.92,
-        fonts = []
+        fonts = [],
+        defaultStyles = true,
+        lineBreaks = 'auto'
     } = style;
 
     // 등록한 웹폰트를 먼저 불러옵니다
@@ -220,13 +279,17 @@ export const generatePdf = async ({
     element.style.wordBreak = 'keep-all';
     element.style.overflowWrap = 'break-word';
 
-    let html = '';
+    const scope = `rhp-doc-${Date.now().toString(36)}-${(scopeCounter++).toString(36)}`;
+    element.className = scope;
+
+    let html = defaultStyles ? `<style>${documentCss(scope)}</style>` : '';
 
     if (headerText) {
         html += `<div style="text-align: center; margin-bottom: 20px; font-size: ${fontSize * 1.2}px; border-bottom: 1px solid #ccc; padding-bottom: 10px;">${escapeHtml(headerText)}</div>`;
     }
 
-    const body = content.replace(/\n/g, '<br>');
+    const convertNewlines = lineBreaks === 'preserve' || (lineBreaks === 'auto' && !BLOCK_TAG.test(content));
+    const body = convertNewlines ? content.replace(/\r?\n/g, '<br>') : content;
     html += columns === 2
         ? `<div style="column-count: 2; column-gap: 20px;">${body}</div>`
         : `<div>${body}</div>`;
