@@ -30,7 +30,7 @@ export interface PdfDownloadButtonProps {
     onError?: (error: Error) => void;
 }
 
-const SPIN_KEYFRAMES = '@keyframes ko-pdf-down-spin{to{transform:rotate(360deg)}}';
+const SPIN_KEYFRAMES = '@keyframes react-html-pdf-spin{to{transform:rotate(360deg)}}';
 
 const baseStyle: React.CSSProperties = {
     display: 'inline-flex',
@@ -74,7 +74,7 @@ const sizeStyles: Record<NonNullable<PdfDownloadButtonProps['size']>, React.CSSP
 const iconSize = { sm: 16, md: 20, lg: 24 };
 
 const PdfDownloadButton: React.FC<PdfDownloadButtonProps> = ({
-                                                                 text = 'PDF 다운로드',
+                                                                 text = 'Download PDF',
                                                                  fileName = 'document.pdf',
                                                                  content,
                                                                  style = {},
@@ -142,7 +142,7 @@ const PdfDownloadButton: React.FC<PdfDownloadButtonProps> = ({
                     <svg
                         width={icon}
                         height={icon}
-                        style={{ animation: 'ko-pdf-down-spin 1s linear infinite' }}
+                        style={{ animation: 'react-html-pdf-spin 1s linear infinite' }}
                         xmlns="http://www.w3.org/2000/svg"
                         fill="none"
                         viewBox="0 0 24 24"

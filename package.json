@@ -1,7 +1,7 @@
 {
-  "name": "ko-pdf-down",
-  "version": "1.0.5",
-  "description": "설정 없이 깔끔한 한국어 PDF - React PDF 다운로드 버튼 (단어 단위 줄바꿈, 페이지 분할, 여러 폰트)",
+  "name": "react-html-pdf",
+  "version": "1.0.0",
+  "description": "Clean multi-page PDFs from HTML in React: line-aware page breaks, no blank pages on long documents, multiple web fonts, Tailwind v4 colors, Korean/CJK friendly.",
   "main": "dist/index.cjs",
   "module": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -10,14 +10,16 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js",
       "require": "./dist/index.cjs"
-    }
+    },
+    "./package.json": "./package.json"
   },
   "sideEffects": false,
   "files": [
     "dist/**/*.js",
     "dist/**/*.cjs",
     "dist/**/*.d.ts",
-    "dist/**/*.map"
+    "dist/**/*.map",
+    "README.ko.md"
   ],
   "scripts": {
     "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && rollup -c rollup.config.mjs",
@@ -26,27 +28,33 @@
     "prepare": "npm run build"
   },
   "keywords": [
+    "react",
     "pdf",
+    "html-to-pdf",
+    "html2pdf",
+    "pdf-download",
     "download",
+    "multi-page",
+    "page-break",
+    "jspdf",
+    "html2canvas",
+    "tailwind",
+    "fonts",
+    "cjk",
     "korean",
     "hangul",
-    "react",
-    "html2pdf",
-    "html-to-pdf",
-    "jspdf",
     "korean-pdf",
-    "한글",
-    "pdf-download"
+    "한글"
   ],
   "author": "9bfish8",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Go-deungeo-Lab/ko-pdf-down.git"
+    "url": "git+https://github.com/Go-deungeo-Lab/react-html-pdf.git"
   },
-  "homepage": "https://github.com/Go-deungeo-Lab/ko-pdf-down#readme",
+  "homepage": "https://go-deungeo-lab.github.io/react-html-pdf/",
   "bugs": {
-    "url": "https://github.com/Go-deungeo-Lab/ko-pdf-down/issues"
+    "url": "https://github.com/Go-deungeo-Lab/react-html-pdf/issues"
   },
   "peerDependencies": {
     "react": "^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0",

@@ -80,7 +80,7 @@ const addFontToDocument = async (doc: Document, font: PdfFont): Promise<void> =>
         doc.fonts.add(face);
     } catch (error) {
         throw new Error(
-            `폰트를 불러오지 못했습니다: ${font.family} (${font.src}) - ${(error as Error)?.message ?? error}`
+            `Failed to load font: ${font.family} (${font.src}) - ${(error as Error)?.message ?? error}`
         );
     }
 };
@@ -119,57 +119,54 @@ const escapeHtml = (text: string): string =>
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
 
+/** 렌더링 배율 (선명도) */
+const RENDER_SCALE = 2;
+
 /**
- * 페이지를 나눌 y 좌표 목록을 계산합니다.
- * 글자 중간이 잘리지 않도록 각 페이지 끝 근처에서 위로 올라가며
- * 모든 픽셀이 같은 색(빈 줄)인 행을 찾아 그 위치에서 자릅니다.
+ * 한 번에 렌더링할 캔버스 크기 상한.
+ * 브라우저마다 캔버스 최대 크기가 있고(Chrome 한 변 약 65,535px, iOS Safari 면적 16,777,216px),
+ * 넘으면 에러 없이 빈 캔버스가 만들어집니다. 그래서 긴 문서는 여러 조각으로 나눠 렌더링합니다.
  */
-const findPageBreaks = (canvas: HTMLCanvasElement, sliceHeightPx: number): number[] => {
-    const breaks = [0];
+const MAX_CANVAS_HEIGHT = 16384;
+const MAX_CANVAS_AREA = 16777216 * 0.9;
+
+/**
+ * 캔버스의 cut 위치 근처에서 위로 올라가며 모든 픽셀이 같은 색(빈 줄)인 행을 찾아
+ * 그 바로 아래 y를 반환합니다. 찾지 못하면 cut을 그대로 반환합니다 (글자 중간이 잘리지 않도록).
+ */
+const findBreakRow = (canvas: HTMLCanvasElement, cut: number, lookBack: number): number => {
     const ctx = canvas.getContext('2d');
-    const maxLookBack = Math.floor(sliceHeightPx * 0.2);
-
-    let y = 0;
-    while (canvas.height - y > sliceHeightPx) {
-        let cut = y + sliceHeightPx;
-
-        if (ctx && maxLookBack > 0) {
-            const top = cut - maxLookBack;
-            let data: Uint8ClampedArray;
-            try {
-                data = ctx.getImageData(0, top, canvas.width, maxLookBack).data;
-            } catch {
-                // 캔버스를 읽을 수 없으면(교차 출처 이미지 등) 고정 높이로 자릅니다
-                breaks.push(cut);
-                y = cut;
-                continue;
-            }
-            const rowBytes = canvas.width * 4;
-
-            for (let row = maxLookBack - 1; row >= 0; row--) {
-                const offset = row * rowBytes;
-                const r = data[offset], g = data[offset + 1], b = data[offset + 2];
-                let blank = true;
-                for (let x = 4; x < rowBytes; x += 4) {
-                    const o = offset + x;
-                    if (Math.abs(data[o] - r) > 8 || Math.abs(data[o + 1] - g) > 8 || Math.abs(data[o + 2] - b) > 8) {
-                        blank = false;
-                        break;
-                    }
-                }
-                if (blank) {
-                    cut = top + row + 1;
-                    break;
-                }
-            }
-        }
-
-        breaks.push(cut);
-        y = cut;
+    const top = Math.max(0, cut - lookBack);
+    const rows = cut - top;
+    if (!ctx || rows <= 0) {
+        return cut;
     }
 
-    breaks.push(canvas.height);
-    return breaks;
+    let data: Uint8ClampedArray;
+    try {
+        data = ctx.getImageData(0, top, canvas.width, rows).data;
+    } catch {
+        // 캔버스를 읽을 수 없으면(교차 출처 이미지 등) 고정 높이로 자릅니다
+        return cut;
+    }
+
+    const rowBytes = canvas.width * 4;
+    for (let row = rows - 1; row >= 0; row--) {
+        const offset = row * rowBytes;
+        const r = data[offset], g = data[offset + 1], b = data[offset + 2];
+        let blank = true;
+        for (let x = 4; x < rowBytes; x += 4) {
+            const o = offset + x;
+            if (Math.abs(data[o] - r) > 8 || Math.abs(data[o + 1] - g) > 8 || Math.abs(data[o + 2] - b) > 8) {
+                blank = false;
+                break;
+            }
+        }
+        if (blank) {
+            return top + row + 1;
+        }
+    }
+    return cut;
 };
 
 export const generatePdf = async ({
@@ -252,64 +249,94 @@ export const generatePdf = async ({
             await document.fonts.ready;
         }
 
-        const canvas = await html2canvas(element, {
-            scale: 2,
-            logging: false,
-            useCORS: true,
-            backgroundColor,
-            // html2canvas는 레이아웃을 복제 iframe에서 계산합니다. JS로 등록한 폰트는 iframe에 전달되지 않아
-            // 글자 위치가 대체 폰트 기준으로 계산되고 간격이 어긋나므로, 복제 문서에도 같은 폰트를 등록합니다.
-            onclone: fonts.length
-                ? async (clonedDoc: Document) => {
-                    await Promise.all(fonts.map((font) => addFontToDocument(clonedDoc, font)));
-                }
-                : undefined
-        });
+        const totalHeight = Math.ceil(element.getBoundingClientRect().height); // CSS px
+        const contentHeight = pageHeight - margin * 2; // 페이지 한 장에 들어갈 높이 (1pt = 1 CSS px)
+        const slicePx = Math.max(1, Math.floor(contentHeight * RENDER_SCALE));
+        const lookBackPx = Math.floor(slicePx * 0.2);
 
-        // 페이지마다 위/아래 여백을 두고 캔버스를 잘라서 여러 페이지에 배치
-        const contentHeightPt = pageHeight - margin * 2;
-        const pxPerPt = canvas.width / pageWidth;
-        const sliceHeightPx = Math.max(1, Math.floor(contentHeightPt * pxPerPt));
-        const breaks = findPageBreaks(canvas, sliceHeightPx);
+        // 조각 하나의 높이 (CSS px): 캔버스 한계 안에서 최대한 크게, 최소 한 페이지 이상
+        const canvasWidthPx = Math.ceil(pageWidth * RENDER_SCALE);
+        const chunkHeight = Math.max(
+            Math.ceil(contentHeight) + 1,
+            Math.floor(Math.min(MAX_CANVAS_HEIGHT, MAX_CANVAS_AREA / canvasWidthPx) / RENDER_SCALE)
+        );
+
+        const renderChunk = async (start: number) => {
+            const height = Math.min(chunkHeight, totalHeight - start);
+            const canvas = await html2canvas(element, {
+                scale: RENDER_SCALE,
+                logging: false,
+                useCORS: true,
+                backgroundColor,
+                y: start,
+                height,
+                // html2canvas는 레이아웃을 복제 iframe에서 계산합니다. JS로 등록한 폰트는 iframe에 전달되지 않아
+                // 글자 위치가 대체 폰트 기준으로 계산되고 간격이 어긋나므로, 복제 문서에도 같은 폰트를 등록합니다.
+                onclone: fonts.length
+                    ? async (clonedDoc: Document) => {
+                        await Promise.all(fonts.map((font) => addFontToDocument(clonedDoc, font)));
+                    }
+                    : undefined
+            });
+            if (!canvas.width || !canvas.height) {
+                throw new Error('Failed to create canvas (the browser memory limit may have been exceeded)');
+            }
+            return { canvas, start, end: start + height };
+        };
 
         const sliceCanvas = document.createElement('canvas');
-        sliceCanvas.width = canvas.width;
         const ctx = sliceCanvas.getContext('2d');
         if (!ctx) {
             throw new Error('Canvas 2D context is not available');
         }
 
-        for (let i = 0; i < breaks.length - 1; i++) {
-            const sy = breaks[i];
-            const sh = breaks[i + 1] - sy;
-            if (sh <= 0) continue;
+        let chunk: Awaited<ReturnType<typeof renderChunk>> | null = null;
+        let y = 0; // 다음 페이지가 시작될 위치 (CSS px)
+        let pageIndex = 0;
 
-            sliceCanvas.height = sh;
-            ctx.fillStyle = backgroundColor;
-            ctx.fillRect(0, 0, sliceCanvas.width, sh);
-            ctx.drawImage(canvas, 0, sy, canvas.width, sh, 0, 0, canvas.width, sh);
-
-            if (i > 0) {
-                pdf.addPage(pageSize, orientation);
+        while (y < totalHeight - 0.5) {
+            // 이번 페이지가 현재 조각을 넘어가면 그 위치부터 새 조각을 렌더링
+            if (!chunk || (y + contentHeight > chunk.end && chunk.end < totalHeight)) {
+                chunk = await renderChunk(Math.floor(y));
             }
 
-            if (backgroundColor.toLowerCase() !== '#ffffff') {
-                pdf.setFillColor(backgroundColor);
-                pdf.rect(0, 0, pageWidth, pageHeight, 'F');
+            const { canvas } = chunk;
+            const localTop = Math.min(canvas.height, Math.round((y - chunk.start) * RENDER_SCALE));
+            const isLastPage = chunk.end >= totalHeight && canvas.height - localTop <= slicePx;
+            const localCut = isLastPage
+                ? canvas.height
+                : findBreakRow(canvas, localTop + slicePx, Math.min(lookBackPx, slicePx - 1));
+            const sh = localCut - localTop;
+
+            if (sh > 0) {
+                sliceCanvas.width = canvas.width;
+                sliceCanvas.height = sh;
+                ctx.fillStyle = backgroundColor;
+                ctx.fillRect(0, 0, sliceCanvas.width, sh);
+                ctx.drawImage(canvas, 0, localTop, canvas.width, sh, 0, 0, canvas.width, sh);
+
+                if (pageIndex > 0) {
+                    pdf.addPage(pageSize, orientation);
+                }
+                pageIndex++;
+
+                if (backgroundColor.toLowerCase() !== '#ffffff') {
+                    pdf.setFillColor(backgroundColor);
+                    pdf.rect(0, 0, pageWidth, pageHeight, 'F');
+                }
+
+                const drawHeight = (sh / canvas.width) * pageWidth;
+                if (imageFormat === 'png') {
+                    pdf.addImage(sliceCanvas.toDataURL('image/png'), 'PNG', 0, margin, pageWidth, drawHeight, undefined, 'FAST');
+                } else {
+                    pdf.addImage(sliceCanvas.toDataURL('image/jpeg', imageQuality), 'JPEG', 0, margin, pageWidth, drawHeight);
+                }
             }
 
-            if (imageFormat === 'png') {
-                pdf.addImage(sliceCanvas.toDataURL('image/png'), 'PNG', 0, margin, pageWidth, sh / pxPerPt, undefined, 'FAST');
-            } else {
-                pdf.addImage(
-                    sliceCanvas.toDataURL('image/jpeg', imageQuality),
-                    'JPEG',
-                    0,
-                    margin,
-                    pageWidth,
-                    sh / pxPerPt
-                );
+            if (isLastPage) {
+                break;
             }
+            y = chunk.start + localCut / RENDER_SCALE;
         }
 
         if (autoDownload) {

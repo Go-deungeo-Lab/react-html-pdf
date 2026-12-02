@@ -52,7 +52,7 @@ const PRESETS: Record<string, Preset> = {
     basic: {
         label: '기본 한글',
         description: '가장 단순한 한글 문서',
-        content: '<h1>안녕하세요!</h1>\n<p>이것은 <b>ko-pdf-down</b> 한글 PDF 테스트입니다.</p>\n<p>가나다라마바사 아자차카타파하</p>',
+        content: '<h1>안녕하세요!</h1>\n<p>이것은 <b>react-html-pdf</b> 한글 PDF 테스트입니다.</p>\n<p>가나다라마바사 아자차카타파하</p>',
         style: {}
     },
     long: {
@@ -60,6 +60,15 @@ const PRESETS: Record<string, Preset> = {
         description: '200줄, 여러 페이지 분할 확인',
         content: longText,
         style: { headerText: '긴 문서 테스트', footerText: '- 끝 -' }
+    },
+    veryLong: {
+        label: '아주 긴 문서 (약 50쪽)',
+        description: '브라우저 캔버스 한계(약 40쪽)를 넘는 문서. 다른 라이브러리는 빈 PDF가 나오는 길이입니다 (생성에 10~20초)',
+        content: Array.from(
+            { length: 1000 },
+            (_, i) => `<p>${i + 1}. The quick brown fox jumps over the lazy dog. 다람쥐 헌 쳇바퀴에 타고파. Long documents must not turn into blank pages.</p>`
+        ).join(''),
+        style: { headerText: '약 50쪽 테스트', footerText: '- 끝 -' }
     },
     table: {
         label: '표',
@@ -218,7 +227,7 @@ const Playground: React.FC = () => {
     return (
         <div className="min-h-screen bg-slate-50 p-6 font-sans text-slate-900">
             <div className="mx-auto max-w-7xl">
-                <h1 className="text-2xl font-bold">ko-pdf-down Playground</h1>
+                <h1 className="text-2xl font-bold">react-html-pdf Playground</h1>
                 <p className="mt-1 text-sm text-slate-500">
                     프리셋을 고르거나 직접 내용을 바꾼 뒤 <b>미리보기</b>로 결과를 확인하세요. 아래 버튼들은 실제로 파일을 다운로드합니다.
                 </p>
