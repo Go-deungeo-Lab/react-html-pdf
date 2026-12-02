@@ -1,16 +1,20 @@
 {
   "extends": "./tsconfig.json",
+  "include": ["src/**/*.ts", "src/**/*.tsx"],
   "exclude": [
+    "node_modules",
+    "dist",
     "src/**/*.stories.tsx",
     "src/**/*.test.tsx",
-    "src/**/*.spec.tsx",
-    "stories/**/*"
+    "src/**/*.spec.tsx"
   ],
   "compilerOptions": {
+    "rootDir": "src",
     "outDir": "dist",
     "declaration": true,
     "declarationDir": "dist",
     "sourceMap": true,
-    "noEmit": false
+    "noEmit": false,
+    "incremental": false
   }
 }

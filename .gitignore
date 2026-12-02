@@ -32,3 +32,5 @@ storybook-static/
 
 # Rollup
 .rollup.cache/
+# TypeScript
+*.tsbuildinfo

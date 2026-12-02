@@ -11,6 +11,12 @@ export default {
             file: 'dist/index.js',
             format: 'esm',
             sourcemap: true
+        },
+        {
+            file: 'dist/index.cjs',
+            format: 'cjs',
+            exports: 'named',
+            sourcemap: true
         }
     ],
     plugins: [
@@ -18,10 +24,9 @@ export default {
         resolve(),
         commonjs(),
         typescript({
-            tsconfig: './tsconfig.build.json',
-            exclude: ['**/*.stories.tsx', '**/*.test.tsx']
+            tsconfig: './tsconfig.build.json'
         }),
         terser()
     ],
-    external: ['react', 'react-dom', 'jspdf', 'html2canvas']
+    external: ['react', 'react-dom', 'react/jsx-runtime', 'jspdf', 'html2canvas-pro']
 };
