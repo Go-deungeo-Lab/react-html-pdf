@@ -2,7 +2,7 @@
 
 **설정 없이 깔끔한 PDF.** 버튼 하나로 HTML을 여러 페이지 PDF로 내려받는 React 컴포넌트 / 함수입니다. 한국어 문서에 맞춘 기본값을 갖추고 있습니다.
 
-[English README](./README.md) · **[▶ 라이브 데모 (Playground)](https://go-deungeo-lab.github.io/react-html-pdf/iframe.html?id=playground-pdf-test--playground&viewMode=story)** — 설치 없이 브라우저에서 바로 PDF를 만들어 보세요.
+[English README](./README.md) · **[▶ 라이브 데모 (Playground)](https://go-deungeo-lab.github.io/react-html-pdf/iframe.html?id=playground-pdf-test--playground-ko&viewMode=story)** — 설치 없이 브라우저에서 바로 PDF를 만들어 보세요.
 
 ![html2pdf.js / react-to-pdf 기본 설정과 react-html-pdf 비교 (한국어 문서)](https://raw.githubusercontent.com/Go-deungeo-Lab/react-html-pdf/main/docs/comparison-ko.png)
 
@@ -174,7 +174,7 @@ npm run build        # dist/ 빌드
 npm run storybook    # 컴포넌트 미리보기
 ```
 
-Storybook의 **Playground › PDF Test** ([라이브 데모](https://go-deungeo-lab.github.io/react-html-pdf/iframe.html?id=playground-pdf-test--playground&viewMode=story))에서 프리셋(긴 문서, 약 50쪽 문서, 표, 2단, 가로 A3, 특수문자, 최신 CSS, 여러 폰트, XSS)을 고르거나 내 폰트 파일을 올리고, 옵션을 바꿔 가며 결과 PDF를 바로 확인할 수 있습니다.
+Storybook의 **Playground › PDF Test** ([라이브 데모](https://go-deungeo-lab.github.io/react-html-pdf/iframe.html?id=playground-pdf-test--playground-ko&viewMode=story))에서 프리셋(긴 문서, 약 50쪽 문서, 표, 2단, 가로 A3, 특수문자, 최신 CSS, 여러 폰트, XSS)을 고르거나 내 폰트 파일을 올리고, 옵션을 바꿔 가며 결과 PDF를 바로 확인할 수 있습니다.
 
 `main` 브랜치에 push하면 CI가 빌드 후, `package.json`의 버전이 npm에 아직 없을 때만 자동 배포합니다.
 
