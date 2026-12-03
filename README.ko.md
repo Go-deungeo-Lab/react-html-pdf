@@ -164,7 +164,7 @@ const fonts: PdfFont[] = [
 
 ## `ko-pdf-down`과의 관계
 
-[`ko-pdf-down`](https://www.npmjs.com/package/ko-pdf-down)은 이 라이브러리의 예전 이름이자, 지금은 한국어판입니다. 2.0.0부터 내부적으로 react-html-pdf를 그대로 사용하므로 기능 · API · 업데이트가 같고, 버튼 기본 문구만 `'PDF 다운로드'`입니다.
+이 라이브러리는 한국어 문서용 [`ko-pdf-down`](https://www.npmjs.com/package/ko-pdf-down)으로 시작했고, ko-pdf-down은 지금도 한국어판으로 계속 배포됩니다. 2.0.0부터 내부적으로 react-html-pdf를 그대로 사용하므로 기능 · API · 업데이트가 같고, 버튼 기본 문구만 `'PDF 다운로드'`입니다. 한국어 서비스라면 ko-pdf-down을, 영어를 포함해 여러 언어로 서비스한다면 react-html-pdf를 추천합니다.
 
 - **ko-pdf-down 1.x 사용자:** `npm install ko-pdf-down@latest`로 올리면 import 코드는 그대로 쓸 수 있습니다.
 - **react-html-pdf로 옮기려면:** import하는 패키지 이름만 바꾸면 됩니다. 버튼 기본 문구가 `'Download PDF'`가 되니 한국어 문구가 필요하면 `text`를 지정하세요.

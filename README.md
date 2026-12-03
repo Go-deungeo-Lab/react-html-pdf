@@ -154,7 +154,7 @@ const fonts: PdfFont[] = [
 
 ## `ko-pdf-down` (Korean edition)
 
-This package was previously published as [`ko-pdf-down`](https://www.npmjs.com/package/ko-pdf-down), which now continues as its Korean edition. Since 2.0.0 it uses react-html-pdf internally, so features, API and updates are the same; only the button's default label is Korean (`'PDF 다운로드'`).
+This library started as [`ko-pdf-down`](https://www.npmjs.com/package/ko-pdf-down), a PDF button for Korean documents, which continues as its Korean edition. Since 2.0.0 it uses react-html-pdf internally, so features, API and updates are the same; only the button's default label is Korean (`'PDF 다운로드'`).
 
 - **On ko-pdf-down 1.x:** run `npm install ko-pdf-down@latest`; your imports keep working.
 - **Switching to react-html-pdf:** change the package name in your imports. The button's default label becomes `'Download PDF'` (set `text` to keep a Korean label).

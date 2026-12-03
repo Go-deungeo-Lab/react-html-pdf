@@ -1,6 +1,6 @@
 {
   "name": "ko-pdf-down",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "한국어 기본값으로 HTML을 여러 페이지 PDF로 내려받는 React 버튼 / 함수. react-html-pdf의 한국어판",
   "main": "./index.cjs",
   "module": "./index.mjs",

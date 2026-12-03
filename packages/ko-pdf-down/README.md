@@ -2,7 +2,10 @@
 
 **한국어 문서를 깔끔한 여러 페이지 PDF로.** 버튼 하나로 HTML을 PDF로 내려받는 React 컴포넌트 / 함수입니다.
 
-ko-pdf-down은 [react-html-pdf](https://www.npmjs.com/package/react-html-pdf)의 한국어판입니다. 기능과 API는 react-html-pdf와 같고, 버튼 기본 문구가 `'PDF 다운로드'`입니다. react-html-pdf가 업데이트되면 ko-pdf-down에도 함께 반영됩니다.
+ko-pdf-down은 한국어 문서를 PDF로 내려받기 위해 처음 만든 라이브러리입니다. 이후 긴 문서, 웹폰트, Tailwind v4 색상 같은 문제를 고치면서 언어와 상관없이 쓸 수 있게 되었고, 영어권 사용자를 위해 [react-html-pdf](https://www.npmjs.com/package/react-html-pdf)라는 이름으로 확장했습니다. ko-pdf-down은 내부적으로 react-html-pdf를 사용하므로 기능과 API가 같고, 업데이트도 함께 반영됩니다.
+
+- **한국어 서비스라면 ko-pdf-down:** 버튼 기본 문구가 `'PDF 다운로드'`이고, 문서도 한국어입니다.
+- **영어를 포함해 여러 언어로 서비스한다면 [react-html-pdf](https://www.npmjs.com/package/react-html-pdf)를 추천합니다:** 버튼 기본 문구가 `'Download PDF'`이고, 영어 문서와 영어 데모를 제공합니다.
 
 **[▶ 라이브 데모](https://go-deungeo-lab.github.io/react-html-pdf/iframe.html?id=playground-pdf-test--playground-ko&viewMode=story)**: 설치 없이 브라우저에서 바로 PDF를 만들어 보세요.
 
